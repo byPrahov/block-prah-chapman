@@ -1,0 +1,547 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Block Blast</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  min-height:100vh;
+  font-family:Arial,sans-serif;
+  color:white;
+  background:radial-gradient(circle at top,#263c68,#10182d 65%);
+  display:flex;justify-content:center;align-items:center;
+  overflow-x:hidden;
+  padding:15px;
+}
+.game{width:min(100%,480px);text-align:center}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+h1{font-size:34px;font-weight:900;letter-spacing:2px;color:#fff;text-shadow:0 0 18px #579aff}
+.stats{display:flex;gap:10px}
+.stat{background:#202e4d;padding:10px 17px;border-radius:13px;min-width:95px}
+.stat small{display:block;color:#9fb3d9;font-size:11px;margin-bottom:5px}
+.stat b{font-size:22px}
+.board{
+  display:grid;
+  grid-template-columns:repeat(10,1fr);
+  gap:4px;
+  padding:8px;
+  background:#192743;
+  border:2px solid #34496e;
+  border-radius:15px;
+  box-shadow:0 15px 40px #0006;
+  touch-action:none;
+}
+.cell{
+  aspect-ratio:1;
+  border-radius:5px;
+  background:#263957;
+  transition:background .12s,transform .12s;
+}
+.cell.filled{background:var(--color);box-shadow:inset 0 3px 5px #ffffff45,0 3px 5px #0004}
+.cell.preview{background:#ffffff55}
+.cell.clear{animation:clear .25s ease forwards}
+@keyframes clear{50%{transform:scale(1.2);filter:brightness(2)}100%{transform:scale(.1);opacity:0}}
+.message{height:34px;margin:17px 0;color:#a9c5f5;font-size:14px}
+.pieces{display:flex;justify-content:space-around;gap:10px;min-height:110px}
+.piece-slot{
+  flex:1;min-width:0;height:110px;
+  display:flex;align-items:center;justify-content:center;
+  border-radius:14px;background:#202f4c;
+  border:1px solid #35496d;
+  touch-action:none;cursor:grab;
+}
+.piece-slot.used{opacity:.2;pointer-events:none}
+.piece{
+  display:grid;gap:3px;
+  pointer-events:none;
+}
+.block{width:22px;height:22px;border-radius:4px;background:var(--color);box-shadow:inset 0 3px 4px #ffffff55,0 2px 3px #0005}
+.ghost{
+  position:fixed;left:0;top:0;z-index:20;
+  pointer-events:none;opacity:.9;
+  filter:drop-shadow(0 8px 8px #0008);
+}
+.ghost .block{width:32px;height:32px}
+button{
+  border:0;border-radius:12px;padding:13px 22px;
+  color:white;font-weight:bold;font-size:15px;
+  background:linear-gradient(135deg,#397cff,#7555ff);
+  cursor:pointer;transition:.2s;
+}
+button:hover{filter:brightness(1.15);transform:translateY(-2px)}
+button:active{transform:scale(.96)}
+.controls{display:flex;justify-content:center;gap:10px;margin-top:20px}
+.overlay{
+  position:fixed;inset:0;z-index:30;
+  background:#080e1dcc;display:none;
+  justify-content:center;align-items:center;padding:20px;
+}
+.overlay.show{display:flex}
+.modal{
+  background:#202f4c;border:1px solid #526a96;
+  border-radius:22px;padding:32px 25px;
+  width:min(100%,350px);text-align:center;
+  box-shadow:0 20px 70px #0009;
+}
+.modal h2{font-size:28px;margin-bottom:15px}
+.modal p{color:#afc1df;margin-bottom:20px;line-height:1.6}
+.modal button{width:100%}
+.combo{position:fixed;top:30%;left:50%;transform:translate(-50%,-50%);font-size:32px;font-weight:900;color:#ffe36b;text-shadow:0 0 20px orange;pointer-events:none;animation:combo .8s forwards;z-index:25}
+@keyframes combo{0%{opacity:0;transform:translate(-50%,0) scale(.5)}30%{opacity:1;transform:translate(-50%,-30px) scale(1.2)}100%{opacity:0;transform:translate(-50%,-90px) scale(1)}}
+@media(max-width:400px){
+  .block{width:17px;height:17px}
+  .ghost .block{width:27px;height:27px}
+  .piece-slot{height:95px}
+  h1{font-size:28px}
+}
+</style>
+</head>
+<body>
+<div class="game">
+  <header>
+    <h1>BLOCK BLAST</h1>
+    <div class="stats">
+      <div class="stat"><small>СЧЁТ</small><b id="score">0</b></div>
+      <div class="stat"><small>РЕКОРД</small><b id="best">0</b></div>
+    </div>
+  </header>
+
+  <div class="board" id="board"></div>
+  <div class="message" id="message">Перетащи фигуру на игровое поле</div>
+  <div class="pieces" id="pieces"></div>
+
+  <div class="controls">
+    <button id="restart">Новая игра</button>
+    <button id="sound">🔊 Звук</button>
+  </div>
+</div>
+
+<div class="overlay" id="gameOver">
+  <div class="modal">
+    <h2>Игра окончена!</h2>
+    <p>Твой результат: <b id="finalScore">0</b><br>Рекорд: <b id="finalBest">0</b></p>
+    <button id="again">Играть снова</button>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+const SIZE=10;
+const COLORS=[
+ '#ff5757','#ff9f43','#ffd43b',
+ '#42d392','#38c9e8','#5685ff',
+ '#a66bff','#ff65bd'
+];
+
+const SHAPES=[
+ [[1]],
+ [[1,1]],
+ [[1,1,1]],
+ [[1,1,1,1]],
+ [[1,1,1,1,1]],
+ [[1],[1]],
+ [[1],[1],[1]],
+ [[1],[1],[1],[1]],
+ [[1,1],[1,1]],
+ [[1,0],[1,1]],
+ [[0,1],[1,1]],
+ [[1,1],[1,0]],
+ [[1,1,1],[0,1,0]],
+ [[0,1,0],[1,1,1]],
+ [[1,0,0],[1,1,1]],
+ [[0,0,1],[1,1,1]],
+ [[1,1,0],[0,1,1]],
+ [[0,1,1],[1,1,0]],
+ [[1,1,1],[1,0,0]],
+ [[1,1],[0,1],[0,1]],
+ [[1,0],[1,1],[1,0]]
+];
+
+const boardEl=document.getElementById('board');
+const piecesEl=document.getElementById('pieces');
+const scoreEl=document.getElementById('score');
+const bestEl=document.getElementById('best');
+const messageEl=document.getElementById('message');
+
+let grid=[];
+let pieces=[];
+let score=0;
+let best=Number(localStorage.getItem('blockBlastBest'))||0;
+let combo=0;
+let drag=null;
+let soundOn=true;
+let audio=null;
+
+bestEl.textContent=best;
+
+function emptyBoard(){
+  return Array.from({length:SIZE},()=>Array(SIZE).fill(0));
+}
+
+function randomPiece(){
+  const shape=SHAPES[Math.floor(Math.random()*SHAPES.length)];
+  return {
+    shape:shape.map(row=>[...row]),
+    color:COLORS[Math.floor(Math.random()*COLORS.length)],
+    used:false
+  };
+}
+
+function newPieces(){
+  pieces=[randomPiece(),randomPiece(),randomPiece()];
+  renderPieces();
+}
+
+function renderBoard(){
+  boardEl.innerHTML='';
+  for(let r=0;r<SIZE;r++){
+    for(let c=0;c<SIZE;c++){
+      const cell=document.createElement('div');
+      cell.className='cell';
+      cell.dataset.row=r;
+      cell.dataset.col=c;
+      if(grid[r][c]){
+        cell.classList.add('filled');
+        cell.style.setProperty('--color',grid[r][c]);
+      }
+      boardEl.appendChild(cell);
+    }
+  }
+}
+
+function renderPieces(){
+  piecesEl.innerHTML='';
+  pieces.forEach((piece,index)=>{
+    const slot=document.createElement('div');
+    slot.className='piece-slot'+(piece.used?' used':'');
+    slot.dataset.index=index;
+
+    if(!piece.used){
+      const element=document.createElement('div');
+      element.className='piece';
+      element.style.gridTemplateColumns=`repeat(${piece.shape[0].length},22px)`;
+
+      piece.shape.forEach(row=>{
+        row.forEach(value=>{
+          const block=document.createElement('div');
+          if(value){
+            block.className='block';
+            block.style.setProperty('--color',piece.color);
+          }
+          element.appendChild(block);
+        });
+      });
+
+      slot.appendChild(element);
+      slot.addEventListener('pointerdown',e=>startDrag(e,index));
+    }
+
+    piecesEl.appendChild(slot);
+  });
+}
+
+function canPlace(shape,row,col){
+  for(let r=0;r<shape.length;r++){
+    for(let c=0;c<shape[r].length;c++){
+      if(!shape[r][c])continue;
+      const rr=row+r,cc=col+c;
+      if(rr<0||cc<0||rr>=SIZE||cc>=SIZE)return false;
+      if(grid[rr][cc])return false;
+    }
+  }
+  return true;
+}
+
+function hasMove(){
+  return pieces.some(piece=>{
+    if(piece.used)return false;
+    for(let r=0;r<SIZE;r++){
+      for(let c=0;c<SIZE;c++){
+        if(canPlace(piece.shape,r,c))return true;
+      }
+    }
+    return false;
+  });
+}
+
+function startDrag(e,index){
+  if(drag||pieces[index].used)return;
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  e.preventDefault();
+
+  const piece=pieces[index];
+  const ghost=document.createElement('div');
+  ghost.className='ghost';
+  const element=document.createElement('div');
+  element.className='piece';
+  element.style.gridTemplateColumns=`repeat(${piece.shape[0].length},32px)`;
+
+  piece.shape.forEach(row=>{
+    row.forEach(value=>{
+      const block=document.createElement('div');
+      if(value){
+        block.className='block';
+        block.style.setProperty('--color',piece.color);
+      }
+      element.appendChild(block);
+    });
+  });
+
+  ghost.appendChild(element);
+  document.body.appendChild(ghost);
+
+  drag={index,ghost,row:-1,col:-1,valid:false};
+  moveDrag(e);
+
+  window.addEventListener('pointermove',moveDrag,{passive:false});
+  window.addEventListener('pointerup',endDrag);
+  window.addEventListener('pointercancel',endDrag);
+}
+
+function moveDrag(e){
+  if(!drag)return;
+  e.preventDefault();
+
+  const {ghost,index}=drag;
+  const piece=pieces[index];
+  const width=piece.shape[0].length*32+(piece.shape[0].length-1)*3;
+  const height=piece.shape.length*32+(piece.shape.length-1)*3;
+
+  ghost.style.transform=`translate(${e.clientX-width/2}px,${e.clientY-height/2-65}px)`;
+
+  const rect=boardEl.getBoundingClientRect();
+  const step=rect.width/SIZE;
+  const row=Math.round((e.clientY-65-rect.top-height/2)/step);
+  const col=Math.round((e.clientX-rect.left-width/2)/step);
+
+  drag.row=row;
+  drag.col=col;
+  drag.valid=canPlace(piece.shape,row,col);
+
+  renderPreview();
+}
+
+function renderPreview(){
+  document.querySelectorAll('.cell').forEach(cell=>{
+    cell.classList.remove('preview');
+  });
+
+  if(!drag||!drag.valid)return;
+
+  const shape=pieces[drag.index].shape;
+  for(let r=0;r<shape.length;r++){
+    for(let c=0;c<shape[r].length;c++){
+      if(!shape[r][c])continue;
+      const cell=document.querySelector(
+        `.cell[data-row="${drag.row+r}"][data-col="${drag.col+c}"]`
+      );
+      if(cell)cell.classList.add('preview');
+    }
+  }
+}
+
+function endDrag(e){
+  if(!drag)return;
+
+  window.removeEventListener('pointermove',moveDrag);
+  window.removeEventListener('pointerup',endDrag);
+  window.removeEventListener('pointercancel',endDrag);
+
+  const current=drag;
+  drag=null;
+  current.ghost.remove();
+
+  document.querySelectorAll('.cell').forEach(cell=>{
+    cell.classList.remove('preview');
+  });
+
+  if(e.type!=='pointercancel'&&current.valid){
+    placePiece(current.index,current.row,current.col);
+  }
+}
+
+function placePiece(index,row,col){
+  const piece=pieces[index];
+  if(!canPlace(piece.shape,row,col))return;
+
+  let count=0;
+  for(let r=0;r<piece.shape.length;r++){
+    for(let c=0;c<piece.shape[r].length;c++){
+      if(piece.shape[r][c]){
+        grid[row+r][col+c]=piece.color;
+        count++;
+      }
+    }
+  }
+
+  piece.used=true;
+  addScore(count);
+  playSound(260,.07);
+
+  const cleared=clearLines();
+
+  if(cleared>0){
+    combo++;
+    const bonus=cleared*cleared*10;
+    addScore(bonus);
+    showCombo(cleared,bonus);
+    playSound(500,.15);
+  }else{
+    combo=0;
+  }
+
+  renderBoard();
+  renderPieces();
+  saveGame();
+
+  if(pieces.every(p=>p.used)){
+    newPieces();
+  }
+
+  if(!hasMove()){
+    endGame();
+  }else{
+    messageEl.textContent='Отлично! Продолжай собирать линии';
+  }
+}
+
+function clearLines(){
+  const fullRows=[];
+  const fullCols=[];
+
+  for(let r=0;r<SIZE;r++){
+    if(grid[r].every(cell=>cell!==0))fullRows.push(r);
+  }
+
+  for(let c=0;c<SIZE;c++){
+    let full=true;
+    for(let r=0;r<SIZE;r++){
+      if(!grid[r][c]){full=false;break;}
+    }
+    if(full)fullCols.push(c);
+  }
+
+  const toClear=new Set();
+
+  fullRows.forEach(r=>{
+    for(let c=0;c<SIZE;c++)toClear.add(r*SIZE+c);
+  });
+
+  fullCols.forEach(c=>{
+    for(let r=0;r<SIZE;r++)toClear.add(r*SIZE+c);
+  });
+
+  toClear.forEach(index=>{
+    const r=Math.floor(index/SIZE);
+    const c=index%SIZE;
+    grid[r][c]=0;
+  });
+
+  return fullRows.length+fullCols.length;
+}
+
+function addScore(amount){
+  score+=amount;
+  scoreEl.textContent=score;
+
+  if(score>best){
+    best=score;
+    bestEl.textContent=best;
+    localStorage.setItem('blockBlastBest',best);
+  }
+}
+
+function showCombo(lines,bonus){
+  const el=document.createElement('div');
+  el.className='combo';
+  el.textContent=lines>1?'КОМБО! +'+bonus:'+'+bonus;
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),850);
+}
+
+function playSound(freq,duration){
+  if(!soundOn)return;
+  try{
+    audio=audio||new(window.AudioContext||window.webkitAudioContext)();
+    if(audio.state==='suspended')audio.resume();
+    const oscillator=audio.createOscillator();
+    const gain=audio.createGain();
+    oscillator.frequency.value=freq;
+    oscillator.type='sine';
+    gain.gain.setValueAtTime(.12,audio.currentTime);
+    gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);
+    oscillator.connect(gain);
+    gain.connect(audio.destination);
+    oscillator.start();
+    oscillator.stop(audio.currentTime+duration);
+  }catch(e){}
+}
+
+function saveGame(){
+  localStorage.setItem('blockBlastSave',JSON.stringify({
+    grid,score,pieces,combo
+  }));
+}
+
+function loadGame(){
+  try{
+    const data=JSON.parse(localStorage.getItem('blockBlastSave'));
+    if(!data||!Array.isArray(data.grid)||data.grid.length!==SIZE)return false;
+    if(!Array.isArray(data.pieces)||data.pieces.length!==3)return false;
+
+    grid=data.grid;
+    score=Number(data.score)||0;
+    pieces=data.pieces;
+    combo=Number(data.combo)||0;
+
+    scoreEl.textContent=score;
+    renderBoard();
+    renderPieces();
+
+    if(!hasMove())return false;
+    return true;
+  }catch(e){
+    return false;
+  }
+}
+
+function endGame(){
+  document.getElementById('finalScore').textContent=score;
+  document.getElementById('finalBest').textContent=best;
+  document.getElementById('gameOver').classList.add('show');
+  messageEl.textContent='Нет доступных ходов';
+  playSound(130,.35);
+}
+
+function newGame(){
+  grid=emptyBoard();
+  score=0;
+  combo=0;
+  scoreEl.textContent='0';
+  document.getElementById('gameOver').classList.remove('show');
+  newPieces();
+  renderBoard();
+  messageEl.textContent='Перетащи фигуру на игровое поле';
+  saveGame();
+}
+
+document.getElementById('restart').addEventListener('click',newGame);
+document.getElementById('again').addEventListener('click',newGame);
+
+document.getElementById('sound').addEventListener('click',()=>{
+  soundOn=!soundOn;
+  document.getElementById('sound').textContent=soundOn?'🔊 Звук':'🔇 Звук';
+  if(soundOn)playSound(400,.08);
+});
+
+if(!loadGame())newGame();
+
+})();
+</script>
+</body>
+</html>
