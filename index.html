@@ -1,547 +1,188 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Block Blast</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Адольф Гитлер: краткая биография</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{
-  min-height:100vh;
-  font-family:Arial,sans-serif;
-  color:white;
-  background:radial-gradient(circle at top,#263c68,#10182d 65%);
-  display:flex;justify-content:center;align-items:center;
-  overflow-x:hidden;
-  padding:15px;
-}
-.game{width:min(100%,480px);text-align:center}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
-h1{font-size:34px;font-weight:900;letter-spacing:2px;color:#fff;text-shadow:0 0 18px #579aff}
-.stats{display:flex;gap:10px}
-.stat{background:#202e4d;padding:10px 17px;border-radius:13px;min-width:95px}
-.stat small{display:block;color:#9fb3d9;font-size:11px;margin-bottom:5px}
-.stat b{font-size:22px}
-.board{
-  display:grid;
-  grid-template-columns:repeat(10,1fr);
-  gap:4px;
-  padding:8px;
-  background:#192743;
-  border:2px solid #34496e;
-  border-radius:15px;
-  box-shadow:0 15px 40px #0006;
-  touch-action:none;
-}
-.cell{
-  aspect-ratio:1;
-  border-radius:5px;
-  background:#263957;
-  transition:background .12s,transform .12s;
-}
-.cell.filled{background:var(--color);box-shadow:inset 0 3px 5px #ffffff45,0 3px 5px #0004}
-.cell.preview{background:#ffffff55}
-.cell.clear{animation:clear .25s ease forwards}
-@keyframes clear{50%{transform:scale(1.2);filter:brightness(2)}100%{transform:scale(.1);opacity:0}}
-.message{height:34px;margin:17px 0;color:#a9c5f5;font-size:14px}
-.pieces{display:flex;justify-content:space-around;gap:10px;min-height:110px}
-.piece-slot{
-  flex:1;min-width:0;height:110px;
-  display:flex;align-items:center;justify-content:center;
-  border-radius:14px;background:#202f4c;
-  border:1px solid #35496d;
-  touch-action:none;cursor:grab;
-}
-.piece-slot.used{opacity:.2;pointer-events:none}
-.piece{
-  display:grid;gap:3px;
-  pointer-events:none;
-}
-.block{width:22px;height:22px;border-radius:4px;background:var(--color);box-shadow:inset 0 3px 4px #ffffff55,0 2px 3px #0005}
-.ghost{
-  position:fixed;left:0;top:0;z-index:20;
-  pointer-events:none;opacity:.9;
-  filter:drop-shadow(0 8px 8px #0008);
-}
-.ghost .block{width:32px;height:32px}
-button{
-  border:0;border-radius:12px;padding:13px 22px;
-  color:white;font-weight:bold;font-size:15px;
-  background:linear-gradient(135deg,#397cff,#7555ff);
-  cursor:pointer;transition:.2s;
-}
-button:hover{filter:brightness(1.15);transform:translateY(-2px)}
-button:active{transform:scale(.96)}
-.controls{display:flex;justify-content:center;gap:10px;margin-top:20px}
-.overlay{
-  position:fixed;inset:0;z-index:30;
-  background:#080e1dcc;display:none;
-  justify-content:center;align-items:center;padding:20px;
-}
-.overlay.show{display:flex}
-.modal{
-  background:#202f4c;border:1px solid #526a96;
-  border-radius:22px;padding:32px 25px;
-  width:min(100%,350px);text-align:center;
-  box-shadow:0 20px 70px #0009;
-}
-.modal h2{font-size:28px;margin-bottom:15px}
-.modal p{color:#afc1df;margin-bottom:20px;line-height:1.6}
-.modal button{width:100%}
-.combo{position:fixed;top:30%;left:50%;transform:translate(-50%,-50%);font-size:32px;font-weight:900;color:#ffe36b;text-shadow:0 0 20px orange;pointer-events:none;animation:combo .8s forwards;z-index:25}
-@keyframes combo{0%{opacity:0;transform:translate(-50%,0) scale(.5)}30%{opacity:1;transform:translate(-50%,-30px) scale(1.2)}100%{opacity:0;transform:translate(-50%,-90px) scale(1)}}
-@media(max-width:400px){
-  .block{width:17px;height:17px}
-  .ghost .block{width:27px;height:27px}
-  .piece-slot{height:95px}
-  h1{font-size:28px}
-}
+  :root {
+    --bg: #12101f;
+    --card: #1d1a33;
+    --text: #f2f0ff;
+    --muted: #a9a4cf;
+    --accent: #7c5cff;
+    --accent2: #ff5c9d;
+    --tg: #27a7e7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    background: radial-gradient(circle at 15% 0%, #2a1f5c 0%, transparent 45%),
+                radial-gradient(circle at 90% 20%, #4a1a46 0%, transparent 40%),
+                var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 24px 20px 60px; }
+
+  /* Верхняя панель */
+  .topbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap; margin-bottom: 36px;
+  }
+  .logo { font-weight: 800; letter-spacing: .5px; color: var(--muted); }
+
+  /* Кнопки Telegram */
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 22px; border-radius: 999px;
+    font-weight: 700; font-size: 1rem; text-decoration: none;
+    color: #fff; background: var(--tg);
+    border: 2px solid transparent;
+    transition: transform .15s ease, box-shadow .15s ease;
+    box-shadow: 0 6px 20px rgba(39,167,231,.35);
+  }
+  .btn:hover { transform: translateY(-3px) rotate(-1deg); box-shadow: 0 10px 26px rgba(39,167,231,.5); }
+  .btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .btn.alt {
+    background: transparent; border-color: var(--tg); color: var(--tg); box-shadow: none;
+  }
+  .btn.alt:hover { background: var(--tg); color: #fff; }
+  .btn svg { width: 20px; height: 20px; fill: currentColor; }
+
+  /* Шапка с фото в углу */
+  .hero {
+    position: relative;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 28px;
+    padding: 40px 200px 40px 36px;
+    min-height: 240px;
+    box-shadow: 0 20px 50px rgba(124,92,255,.3);
+    overflow: hidden;
+  }
+  .hero h1 { font-size: clamp(2rem, 6vw, 3.4rem); line-height: 1.1; font-weight: 900; }
+  .hero p { margin-top: 12px; font-size: 1.1rem; opacity: .95; }
+  .tag {
+    display: inline-block; margin-bottom: 14px; padding: 4px 14px;
+    background: rgba(0,0,0,.28); border-radius: 999px; font-size: .85rem; font-weight: 700;
+  }
+  .photo {
+    position: absolute; top: 20px; right: 20px;
+    width: 150px; height: 190px; border-radius: 18px;
+    background: rgba(0,0,0,.3); border: 3px dashed rgba(255,255,255,.6);
+    display: flex; align-items: center; justify-content: center;
+    text-align: center; font-size: .78rem; padding: 10px; overflow: hidden;
+    transform: rotate(3deg);
+  }
+  .photo img {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  }
+
+  /* Карточки */
+  h2 { margin: 44px 0 16px; font-size: 1.6rem; }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+  .fact { background: var(--card); border-radius: 18px; padding: 18px; }
+  .fact b { display: block; color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; }
+  .fact span { font-size: 1.05rem; font-weight: 700; }
+
+  .timeline { list-style: none; border-left: 3px solid var(--accent); padding-left: 0; }
+  .timeline li {
+    position: relative; background: var(--card); border-radius: 16px;
+    padding: 16px 18px; margin: 0 0 14px 22px;
+  }
+  .timeline li::before {
+    content: ""; position: absolute; left: -33px; top: 22px;
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--accent2); border: 3px solid var(--bg);
+  }
+  .year { color: var(--accent2); font-weight: 800; margin-right: 6px; }
+
+  .note {
+    background: var(--card); border-left: 5px solid var(--accent2);
+    border-radius: 16px; padding: 20px; margin-top: 10px;
+  }
+
+  .contact {
+    margin-top: 48px; text-align: center; background: var(--card);
+    border-radius: 24px; padding: 34px 20px;
+  }
+  .contact h2 { margin-top: 0; }
+  .contact p { color: var(--muted); margin-bottom: 20px; }
+  .btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+  footer { margin-top: 30px; text-align: center; color: var(--muted); font-size: .85rem; }
+
+  @media (max-width: 640px) {
+    .hero { padding: 200px 22px 28px; }
+    .photo { left: 50%; right: auto; top: 20px; margin-left: -75px; }
+  }
 </style>
 </head>
 <body>
-<div class="game">
-  <header>
-    <h1>BLOCK BLAST</h1>
-    <div class="stats">
-      <div class="stat"><small>СЧЁТ</small><b id="score">0</b></div>
-      <div class="stat"><small>РЕКОРД</small><b id="best">0</b></div>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="logo">ПОРТФОЛИО / ИСТОРИЯ</div>
+    <a class="btn" href="https://t.me/zhaduna" target="_blank" rel="noopener noreferrer">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.8 15.6l-.4 4.1c.6 0 .8-.3 1.2-.6l2.8-2.6 5.8 4.2c1.1.6 1.8.3 2.1-1l3.8-17.7c.4-1.6-.6-2.2-1.6-1.8L1.2 10.5c-1.5.6-1.5 1.5-.3 1.9l5.7 1.8L19.8 6c.6-.4 1.2-.2.7.2L9.8 15.6z"/></svg>
+      Написать в Telegram
+    </a>
+  </div>
+
+  <header class="hero">
+    <span class="tag">КРАТКАЯ БИОГРАФИЯ</span>
+    <h1>Адольф Гитлер</h1>
+    <p>Диктатор Германии (1933–1945), развязавший Вторую мировую войну и ответственный за Холокост.</p>
+    <div class="photo">
+      Здесь будет фото
+      <!-- Положи файл photo.jpg рядом с index.html, и фото появится само -->
+      <img src="photo.jpg" alt="Портрет Адольфа Гитлера" onerror="this.remove()">
     </div>
   </header>
 
-  <div class="board" id="board"></div>
-  <div class="message" id="message">Перетащи фигуру на игровое поле</div>
-  <div class="pieces" id="pieces"></div>
+  <h2>Коротко</h2>
+  <section class="facts">
+    <div class="fact"><b>Родился</b><span>20 апреля 1889, Браунау-ам-Инн, Австро-Венгрия</span></div>
+    <div class="fact"><b>Умер</b><span>30 апреля 1945, Берлин (самоубийство)</span></div>
+    <div class="fact"><b>Партия</b><span>НСДАП (нацисты)</span></div>
+    <div class="fact"><b>Должность</b><span>Рейхсканцлер, с 1934 «фюрер»</span></div>
+  </section>
 
-  <div class="controls">
-    <button id="restart">Новая игра</button>
-    <button id="sound">🔊 Звук</button>
+  <h2>Основные этапы</h2>
+  <ul class="timeline">
+    <li><span class="year">1889</span> Родился в семье австрийского таможенного чиновника Алоиза Гитлера и Клары Гитлер.</li>
+    <li><span class="year">1907–1908</span> Дважды не был принят в Венскую академию художеств. Несколько лет жил в Вене в бедности.</li>
+    <li><span class="year">1914–1918</span> Переехал в Мюнхен, в Первую мировую воевал добровольцем в баварской армии, был награждён Железным крестом. Поражение Германии стало для него отправной точкой радикализации.</li>
+    <li><span class="year">1919–1921</span> Вступил в Германскую рабочую партию, позже переименованную в НСДАП, и в 1921 году возглавил её.</li>
+    <li><span class="year">1923–1924</span> Участвовал в неудавшемся «Пивном путче» в Мюнхене. Был осуждён и меньше года провёл в тюрьме Ландсберг, где написал книгу «Моя борьба».</li>
+    <li><span class="year">1933</span> 30 января назначен рейхсканцлером. Затем последовали пожар в Рейхстаге, чрезвычайные декреты и закон о чрезвычайных полномочиях, после чего демократия в Германии была фактически уничтожена.</li>
+    <li><span class="year">1934</span> После смерти президента Гинденбурга объединил посты канцлера и президента и стал «фюрером».</li>
+    <li><span class="year">1935–1938</span> Нюрнбергские расовые законы лишили евреев гражданских прав. В ноябре 1938 года прошла «Хрустальная ночь», массовый погром по всей Германии.</li>
+    <li><span class="year">1939</span> 1 сентября Германия напала на Польшу, началась Вторая мировая война.</li>
+    <li><span class="year">1941</span> 22 июня Германия напала на СССР. Нацистский режим перешёл к систематическому уничтожению евреев Европы.</li>
+    <li><span class="year">1943–1944</span> Поражения под Сталинградом и на Курской дуге, затем открытие второго фронта в Европе.</li>
+    <li><span class="year">1945</span> 30 апреля в осаждённом Берлине покончил с собой. 8 мая Германия капитулировала.</li>
+  </ul>
+
+  <h2>Последствия</h2>
+  <div class="note">
+    <p>Режим Гитлера несёт ответственность за Холокост: около шести миллионов евреев были уничтожены, а также миллионы цыган, советских военнопленных, людей с инвалидностью, поляков и других жителей оккупированных стран. Вторая мировая война стала самой кровопролитной в истории и унесла жизни десятков миллионов людей. Нацистские лидеры были осуждены Нюрнбергским трибуналом, а память об этих преступлениях остаётся предупреждением о цене ненависти и диктатуры.</p>
   </div>
+
+  <section class="contact">
+    <h2>Связаться со мной</h2>
+    <p>Вопросы, предложения или просто хочешь обсудить тему? Пиши в Telegram.</p>
+    <div class="btns">
+      <a class="btn" href="https://t.me/zhaduna" target="_blank" rel="noopener noreferrer">Связь с фюрером</a>
+      <a class="btn" href="https://t.me/zhaduna" target="_blank" rel="noopener noreferrer">Написать мне</a>
+      <a class="btn alt" href="https://t.me/zhaduna" target="_blank" rel="noopener noreferrer">Мой Telegram</a>
+      <a class="btn alt" href="https://t.me/zhaduna" target="_blank" rel="noopener noreferrer">Связаться</a>
+    </div>
+  </section>
+
+  <footer>Учебный проект. Материал носит исторический, информационный характер.</footer>
 </div>
-
-<div class="overlay" id="gameOver">
-  <div class="modal">
-    <h2>Игра окончена!</h2>
-    <p>Твой результат: <b id="finalScore">0</b><br>Рекорд: <b id="finalBest">0</b></p>
-    <button id="again">Играть снова</button>
-  </div>
-</div>
-
-<script>
-(() => {
-'use strict';
-
-const SIZE=10;
-const COLORS=[
- '#ff5757','#ff9f43','#ffd43b',
- '#42d392','#38c9e8','#5685ff',
- '#a66bff','#ff65bd'
-];
-
-const SHAPES=[
- [[1]],
- [[1,1]],
- [[1,1,1]],
- [[1,1,1,1]],
- [[1,1,1,1,1]],
- [[1],[1]],
- [[1],[1],[1]],
- [[1],[1],[1],[1]],
- [[1,1],[1,1]],
- [[1,0],[1,1]],
- [[0,1],[1,1]],
- [[1,1],[1,0]],
- [[1,1,1],[0,1,0]],
- [[0,1,0],[1,1,1]],
- [[1,0,0],[1,1,1]],
- [[0,0,1],[1,1,1]],
- [[1,1,0],[0,1,1]],
- [[0,1,1],[1,1,0]],
- [[1,1,1],[1,0,0]],
- [[1,1],[0,1],[0,1]],
- [[1,0],[1,1],[1,0]]
-];
-
-const boardEl=document.getElementById('board');
-const piecesEl=document.getElementById('pieces');
-const scoreEl=document.getElementById('score');
-const bestEl=document.getElementById('best');
-const messageEl=document.getElementById('message');
-
-let grid=[];
-let pieces=[];
-let score=0;
-let best=Number(localStorage.getItem('blockBlastBest'))||0;
-let combo=0;
-let drag=null;
-let soundOn=true;
-let audio=null;
-
-bestEl.textContent=best;
-
-function emptyBoard(){
-  return Array.from({length:SIZE},()=>Array(SIZE).fill(0));
-}
-
-function randomPiece(){
-  const shape=SHAPES[Math.floor(Math.random()*SHAPES.length)];
-  return {
-    shape:shape.map(row=>[...row]),
-    color:COLORS[Math.floor(Math.random()*COLORS.length)],
-    used:false
-  };
-}
-
-function newPieces(){
-  pieces=[randomPiece(),randomPiece(),randomPiece()];
-  renderPieces();
-}
-
-function renderBoard(){
-  boardEl.innerHTML='';
-  for(let r=0;r<SIZE;r++){
-    for(let c=0;c<SIZE;c++){
-      const cell=document.createElement('div');
-      cell.className='cell';
-      cell.dataset.row=r;
-      cell.dataset.col=c;
-      if(grid[r][c]){
-        cell.classList.add('filled');
-        cell.style.setProperty('--color',grid[r][c]);
-      }
-      boardEl.appendChild(cell);
-    }
-  }
-}
-
-function renderPieces(){
-  piecesEl.innerHTML='';
-  pieces.forEach((piece,index)=>{
-    const slot=document.createElement('div');
-    slot.className='piece-slot'+(piece.used?' used':'');
-    slot.dataset.index=index;
-
-    if(!piece.used){
-      const element=document.createElement('div');
-      element.className='piece';
-      element.style.gridTemplateColumns=`repeat(${piece.shape[0].length},22px)`;
-
-      piece.shape.forEach(row=>{
-        row.forEach(value=>{
-          const block=document.createElement('div');
-          if(value){
-            block.className='block';
-            block.style.setProperty('--color',piece.color);
-          }
-          element.appendChild(block);
-        });
-      });
-
-      slot.appendChild(element);
-      slot.addEventListener('pointerdown',e=>startDrag(e,index));
-    }
-
-    piecesEl.appendChild(slot);
-  });
-}
-
-function canPlace(shape,row,col){
-  for(let r=0;r<shape.length;r++){
-    for(let c=0;c<shape[r].length;c++){
-      if(!shape[r][c])continue;
-      const rr=row+r,cc=col+c;
-      if(rr<0||cc<0||rr>=SIZE||cc>=SIZE)return false;
-      if(grid[rr][cc])return false;
-    }
-  }
-  return true;
-}
-
-function hasMove(){
-  return pieces.some(piece=>{
-    if(piece.used)return false;
-    for(let r=0;r<SIZE;r++){
-      for(let c=0;c<SIZE;c++){
-        if(canPlace(piece.shape,r,c))return true;
-      }
-    }
-    return false;
-  });
-}
-
-function startDrag(e,index){
-  if(drag||pieces[index].used)return;
-  if(e.pointerType==='mouse'&&e.button!==0)return;
-  e.preventDefault();
-
-  const piece=pieces[index];
-  const ghost=document.createElement('div');
-  ghost.className='ghost';
-  const element=document.createElement('div');
-  element.className='piece';
-  element.style.gridTemplateColumns=`repeat(${piece.shape[0].length},32px)`;
-
-  piece.shape.forEach(row=>{
-    row.forEach(value=>{
-      const block=document.createElement('div');
-      if(value){
-        block.className='block';
-        block.style.setProperty('--color',piece.color);
-      }
-      element.appendChild(block);
-    });
-  });
-
-  ghost.appendChild(element);
-  document.body.appendChild(ghost);
-
-  drag={index,ghost,row:-1,col:-1,valid:false};
-  moveDrag(e);
-
-  window.addEventListener('pointermove',moveDrag,{passive:false});
-  window.addEventListener('pointerup',endDrag);
-  window.addEventListener('pointercancel',endDrag);
-}
-
-function moveDrag(e){
-  if(!drag)return;
-  e.preventDefault();
-
-  const {ghost,index}=drag;
-  const piece=pieces[index];
-  const width=piece.shape[0].length*32+(piece.shape[0].length-1)*3;
-  const height=piece.shape.length*32+(piece.shape.length-1)*3;
-
-  ghost.style.transform=`translate(${e.clientX-width/2}px,${e.clientY-height/2-65}px)`;
-
-  const rect=boardEl.getBoundingClientRect();
-  const step=rect.width/SIZE;
-  const row=Math.round((e.clientY-65-rect.top-height/2)/step);
-  const col=Math.round((e.clientX-rect.left-width/2)/step);
-
-  drag.row=row;
-  drag.col=col;
-  drag.valid=canPlace(piece.shape,row,col);
-
-  renderPreview();
-}
-
-function renderPreview(){
-  document.querySelectorAll('.cell').forEach(cell=>{
-    cell.classList.remove('preview');
-  });
-
-  if(!drag||!drag.valid)return;
-
-  const shape=pieces[drag.index].shape;
-  for(let r=0;r<shape.length;r++){
-    for(let c=0;c<shape[r].length;c++){
-      if(!shape[r][c])continue;
-      const cell=document.querySelector(
-        `.cell[data-row="${drag.row+r}"][data-col="${drag.col+c}"]`
-      );
-      if(cell)cell.classList.add('preview');
-    }
-  }
-}
-
-function endDrag(e){
-  if(!drag)return;
-
-  window.removeEventListener('pointermove',moveDrag);
-  window.removeEventListener('pointerup',endDrag);
-  window.removeEventListener('pointercancel',endDrag);
-
-  const current=drag;
-  drag=null;
-  current.ghost.remove();
-
-  document.querySelectorAll('.cell').forEach(cell=>{
-    cell.classList.remove('preview');
-  });
-
-  if(e.type!=='pointercancel'&&current.valid){
-    placePiece(current.index,current.row,current.col);
-  }
-}
-
-function placePiece(index,row,col){
-  const piece=pieces[index];
-  if(!canPlace(piece.shape,row,col))return;
-
-  let count=0;
-  for(let r=0;r<piece.shape.length;r++){
-    for(let c=0;c<piece.shape[r].length;c++){
-      if(piece.shape[r][c]){
-        grid[row+r][col+c]=piece.color;
-        count++;
-      }
-    }
-  }
-
-  piece.used=true;
-  addScore(count);
-  playSound(260,.07);
-
-  const cleared=clearLines();
-
-  if(cleared>0){
-    combo++;
-    const bonus=cleared*cleared*10;
-    addScore(bonus);
-    showCombo(cleared,bonus);
-    playSound(500,.15);
-  }else{
-    combo=0;
-  }
-
-  renderBoard();
-  renderPieces();
-  saveGame();
-
-  if(pieces.every(p=>p.used)){
-    newPieces();
-  }
-
-  if(!hasMove()){
-    endGame();
-  }else{
-    messageEl.textContent='Отлично! Продолжай собирать линии';
-  }
-}
-
-function clearLines(){
-  const fullRows=[];
-  const fullCols=[];
-
-  for(let r=0;r<SIZE;r++){
-    if(grid[r].every(cell=>cell!==0))fullRows.push(r);
-  }
-
-  for(let c=0;c<SIZE;c++){
-    let full=true;
-    for(let r=0;r<SIZE;r++){
-      if(!grid[r][c]){full=false;break;}
-    }
-    if(full)fullCols.push(c);
-  }
-
-  const toClear=new Set();
-
-  fullRows.forEach(r=>{
-    for(let c=0;c<SIZE;c++)toClear.add(r*SIZE+c);
-  });
-
-  fullCols.forEach(c=>{
-    for(let r=0;r<SIZE;r++)toClear.add(r*SIZE+c);
-  });
-
-  toClear.forEach(index=>{
-    const r=Math.floor(index/SIZE);
-    const c=index%SIZE;
-    grid[r][c]=0;
-  });
-
-  return fullRows.length+fullCols.length;
-}
-
-function addScore(amount){
-  score+=amount;
-  scoreEl.textContent=score;
-
-  if(score>best){
-    best=score;
-    bestEl.textContent=best;
-    localStorage.setItem('blockBlastBest',best);
-  }
-}
-
-function showCombo(lines,bonus){
-  const el=document.createElement('div');
-  el.className='combo';
-  el.textContent=lines>1?'КОМБО! +'+bonus:'+'+bonus;
-  document.body.appendChild(el);
-  setTimeout(()=>el.remove(),850);
-}
-
-function playSound(freq,duration){
-  if(!soundOn)return;
-  try{
-    audio=audio||new(window.AudioContext||window.webkitAudioContext)();
-    if(audio.state==='suspended')audio.resume();
-    const oscillator=audio.createOscillator();
-    const gain=audio.createGain();
-    oscillator.frequency.value=freq;
-    oscillator.type='sine';
-    gain.gain.setValueAtTime(.12,audio.currentTime);
-    gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);
-    oscillator.connect(gain);
-    gain.connect(audio.destination);
-    oscillator.start();
-    oscillator.stop(audio.currentTime+duration);
-  }catch(e){}
-}
-
-function saveGame(){
-  localStorage.setItem('blockBlastSave',JSON.stringify({
-    grid,score,pieces,combo
-  }));
-}
-
-function loadGame(){
-  try{
-    const data=JSON.parse(localStorage.getItem('blockBlastSave'));
-    if(!data||!Array.isArray(data.grid)||data.grid.length!==SIZE)return false;
-    if(!Array.isArray(data.pieces)||data.pieces.length!==3)return false;
-
-    grid=data.grid;
-    score=Number(data.score)||0;
-    pieces=data.pieces;
-    combo=Number(data.combo)||0;
-
-    scoreEl.textContent=score;
-    renderBoard();
-    renderPieces();
-
-    if(!hasMove())return false;
-    return true;
-  }catch(e){
-    return false;
-  }
-}
-
-function endGame(){
-  document.getElementById('finalScore').textContent=score;
-  document.getElementById('finalBest').textContent=best;
-  document.getElementById('gameOver').classList.add('show');
-  messageEl.textContent='Нет доступных ходов';
-  playSound(130,.35);
-}
-
-function newGame(){
-  grid=emptyBoard();
-  score=0;
-  combo=0;
-  scoreEl.textContent='0';
-  document.getElementById('gameOver').classList.remove('show');
-  newPieces();
-  renderBoard();
-  messageEl.textContent='Перетащи фигуру на игровое поле';
-  saveGame();
-}
-
-document.getElementById('restart').addEventListener('click',newGame);
-document.getElementById('again').addEventListener('click',newGame);
-
-document.getElementById('sound').addEventListener('click',()=>{
-  soundOn=!soundOn;
-  document.getElementById('sound').textContent=soundOn?'🔊 Звук':'🔇 Звук';
-  if(soundOn)playSound(400,.08);
-});
-
-if(!loadGame())newGame();
-
-})();
-</script>
 </body>
 </html>
